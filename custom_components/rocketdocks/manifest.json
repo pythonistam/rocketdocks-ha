@@ -1,7 +1,9 @@
 {
   "domain": "rocketdocks",
   "name": "RocketDocks",
-  "codeowners": ["@pythonistam"],
+  "codeowners": [
+    "@pythonistam"
+  ],
   "config_flow": true,
   "documentation": "https://github.com/pythonistam/rocketdocks-ha",
   "integration_type": "hub",
