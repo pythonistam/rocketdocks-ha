@@ -1,0 +1,95 @@
+name: Release
+
+# Любое изменение интеграции в main -> повысить версию в manifest.json, записать в CHANGELOG.md,
+# поставить тег vX.Y.Z и выпустить GitHub Release. HACS видит новый выпуск и показывает обновление
+# в Home Assistant («Настройки -> Обновления»). Пропустить выпуск: [skip release] в сообщении коммита.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - custom_components/**
+      - "!custom_components/rocketdocks/manifest.json"
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: Какую часть версии повысить
+        type: choice
+        options: [patch, minor, major]
+        default: patch
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    if: ${{ !contains(github.event.head_commit.message, '[skip release]') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Проверка Python
+        run: python -m compileall -q custom_components/rocketdocks
+
+      - name: Повысить версию
+        id: ver
+        env:
+          BUMP: ${{ inputs.bump || 'patch' }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          man=custom_components/rocketdocks/manifest.json
+          cur=$(jq -r .version "$man")
+          IFS=. read -r ma mi pa <<< "$cur"
+          # Первый выпуск — текущая версия как есть, дальше — повышение.
+          if git rev-parse -q --verify "refs/tags/v$cur" >/dev/null; then
+            case "$BUMP" in
+              major) ma=$((ma+1)); mi=0; pa=0 ;;
+              minor) mi=$((mi+1)); pa=0 ;;
+              *)     pa=$((pa+1)) ;;
+            esac
+          fi
+          new="$ma.$mi.$pa"
+          jq --arg v "$new" '.version = $v' "$man" > "$man.new" && mv "$man.new" "$man"
+
+          if [[ -n "${BEFORE:-}" && "$BEFORE" != 0000000000000000000000000000000000000000 ]] && git cat-file -e "$BEFORE" 2>/dev/null; then
+            range="$BEFORE..HEAD"
+          else
+            range="HEAD~1..HEAD"
+          fi
+          notes=$(git log --no-merges --format='- %s' "$range" -- custom_components | grep -v 'chore(release)' || true)
+          [[ -z "$notes" ]] && notes="- Обновление"
+          printf '%s\n' "$notes" > notes.md
+
+          log=CHANGELOG.md
+          [[ -f "$log" ]] || echo "# Changelog" > "$log"
+          { echo "# Changelog"; echo; echo "## $new"; echo "$notes"; tail -n +2 "$log"; } > "$log.new"
+          mv "$log.new" "$log"
+
+          echo "version=$new" >> "$GITHUB_OUTPUT"
+          echo "Версия: $cur -> $new"
+
+      - name: Коммит, тег и выпуск
+        env:
+          VERSION: ${{ steps.ver.outputs.version }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add custom_components/rocketdocks/manifest.json CHANGELOG.md
+          git commit -m "chore(release): v$VERSION [skip release]"
+          git tag "v$VERSION"
+          ok=0
+          for i in 1 2 3 4; do
+            if git pull --rebase origin main && git push origin HEAD:main "v$VERSION"; then ok=1; break; fi
+            sleep $((2**i))
+          done
+          [[ $ok == 1 ]]
+          gh release create "v$VERSION" --title "v$VERSION" --notes-file notes.md --latest

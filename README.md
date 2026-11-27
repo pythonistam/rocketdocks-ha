@@ -18,4 +18,7 @@
 4. «Настройки → Устройства и службы → Добавить интеграцию → RocketDocks»: адрес ПК, порт (8790), ключ.
 
 Нужна версия RocketDocks с полем `u` в `/api/state` (постоянный id значка).
+Обновления: каждый push в `main` с изменениями `custom_components/` выпускает GitHub Release с новой версией
+(`.github/workflows/release.yml`), HACS показывает его в «Настройки → Обновления».
+
 Боковая вкладка со всей панелью — отдельный аддон: https://github.com/pythonistam/rocketdocks-ha-addon
