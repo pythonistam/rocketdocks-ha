@@ -21,7 +21,7 @@ _LOGGER = logging.getLogger(__name__)
 
 RETRY_MIN = 5
 RETRY_MAX = 60
-REFRESH_DELAY = 2.0
+REFRESH_DELAY = 0.25   # склейка частых событий list: подписи в HA отстают не больше чем на 0,25 с
 
 
 class RocketDocksHub:

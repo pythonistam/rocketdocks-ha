@@ -13,9 +13,9 @@ from .api import RocketDocksError
 from .entity import RocketDocksEntity, async_setup_platform_entities
 from .hub import RocketDocksHub
 
-# Доклеты перерисовываются часто (раз в секунду): новая картинка в HA — не чаще раза в MIN_INTERVAL с,
+# Доклеты перерисовываются часто: новая картинка в HA — не чаще раза в MIN_INTERVAL с (как на панели),
 # чтобы не засорять историю (recorder) и не гонять PNG по сети.
-MIN_INTERVAL = 5.0
+MIN_INTERVAL = 1.0
 
 
 async def async_setup_entry(
