@@ -1,0 +1,32 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "RocketDocks",
+        "description": "Turn on the web panel in RocketDocks (Dock settings → Web panel) and copy the key from there.",
+        "data": {
+          "host": "Computer address",
+          "port": "Port",
+          "key": "Access key"
+        }
+      },
+      "reauth_confirm": {
+        "title": "New RocketDocks key",
+        "description": "The key for {host} is no longer accepted. Copy the current key from RocketDocks (Web panel tab).",
+        "data": {
+          "key": "Access key"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "No connection. Check that the web panel is on, the address and port, and the Windows firewall rule.",
+      "invalid_auth": "Wrong key (or the address is blocked for 10 minutes after many wrong keys).",
+      "forbidden": "RocketDocks refused access: Home Assistant must be in the same local network.",
+      "bad_key_format": "The key is 32 hexadecimal characters."
+    },
+    "abort": {
+      "already_configured": "This computer is already added.",
+      "reauth_successful": "The key is updated."
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "domain": "rocketdocks",
+  "name": "RocketDocks",
+  "codeowners": ["@pythonistam"],
+  "config_flow": true,
+  "documentation": "https://github.com/pythonistam/rocketdocks-ha",
+  "integration_type": "hub",
+  "iot_class": "local_push",
+  "issue_tracker": "https://github.com/pythonistam/rocketdocks-ha/issues",
+  "requirements": [],
+  "version": "1.0.0"
+}
